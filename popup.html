@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 340px;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      color: #222;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #1a73e8, #0d47a1);
+      color: white;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-icon { font-size: 20px; }
+    .header h3 { font-size: 14px; font-weight: 600; letter-spacing: .3px; }
+    .header small { font-size: 10px; opacity: .75; display: block; margin-top: 1px; }
+
+    /* ── Main body ── */
+    .body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* ── Buttons ── */
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: filter .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary   { background: #1a73e8; color: #fff; }
+    .btn-primary:hover:not(:disabled)   { filter: brightness(1.12); }
+    .btn-green     { background: #1e8a3d; color: #fff; }
+    .btn-green:hover:not(:disabled)     { filter: brightness(1.12); }
+    .btn-secondary { background: #444; color: #fff; }
+    .btn-secondary:hover:not(:disabled) { filter: brightness(1.3); }
+    .btn-ghost     { background: #e8edf5; color: #333; }
+    .btn-ghost:hover:not(:disabled)     { background: #d9e2f0; }
+
+    .btn-row { display: flex; gap: 7px; }
+    .btn-row .btn { flex: 1; }
+
+    /* ── Extraction status ── */
+    #status {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      display: none;
+    }
+    #status.info    { background: #e8edf5; color: #333; }
+    #status.success { background: #d4edda; color: #155724; }
+    #status.error   { background: #f8d7da; color: #721c24; }
+    #status.warning { background: #fff3cd; color: #856404; }
+
+    /* ── Apollo output ── */
+    #apolloOutput {
+      width: 100%;
+      height: 110px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 11px;
+      padding: 8px;
+      border: 1px solid #c8d3e8;
+      border-radius: 6px;
+      background: #1e1e2e;
+      color: #a8d8a8;
+      resize: vertical;
+      display: none;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid #dde3ef;
+    }
+
+    /* ── Fill section ── */
+    #fillSection {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ── Target tab pill ── */
+    .target-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #eef3fd;
+      border: 1px solid #c5d8f8;
+      font-size: 11px;
+      color: #1a56b0;
+    }
+    .target-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #1e8a3d;
+      flex-shrink: 0;
+    }
+    .target-pill .dot.offline {
+      background: #aaa;
+    }
+
+    /* ── Fill status ── */
+    #fillStatus {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 5px;
+      display: none;
+    }
+    #fillStatus.info    { background: #e8edf5; color: #333; }
+    #fillStatus.success { background: #d4edda; color: #155724; }
+    #fillStatus.error   { background: #f8d7da; color: #721c24; }
+    #fillStatus.warning { background: #fff3cd; color: #856404; }
+
+    /* ── Footer ── */
+    .footer {
+      padding: 7px 14px;
+      font-size: 10px;
+      color: #999;
+      text-align: center;
+      border-top: 1px solid #e0e5ef;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <span class="header-icon">✈️</span>
+    <div>
+      <h3>Flight Scraper &amp; Form Filler</h3>
+      <small>Google Flights / eGlobalfares → Voyagu Radar</small>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- Step 1: Extract -->
+    <button class="btn btn-primary" id="extractBtn">
+      🔍 Extract Flights from This Page
+    </button>
+
+    <!-- Extraction status -->
+    <div id="status"></div>
+
+    <!-- Apollo output textarea -->
+    <textarea id="apolloOutput" readonly placeholder="Apollo codes will appear here..."></textarea>
+
+    <!-- Copy + Download (shown after extraction) -->
+    <div class="btn-row" id="actionButtons" style="display:none">
+      <button class="btn btn-ghost" id="copyBtn">📋 Copy Codes</button>
+      <button class="btn btn-secondary" id="saveFile">💾 Download JSON</button>
+    </div>
+
+    <!-- Fill section (shown after extraction) -->
+    <div id="fillSection">
+      <hr class="divider" />
+
+      <!-- Shows which tab will be targeted -->
+      <div class="target-pill" id="targetPill">
+        <div class="dot offline" id="targetDot"></div>
+        <span id="targetLabel">Checking for open Voyagu tab…</span>
+      </div>
+
+      <!-- Single fill button -->
+      <button class="btn btn-green" id="fillFormBtn" disabled>
+        📝 Fill Voyagu Form
+      </button>
+
+      <!-- Fill result status -->
+      <div id="fillStatus"></div>
+    </div>
+
+  </div>
+
+  <div class="footer">v4.0 · Google Flights / eGlobalfares → radar.voyagu.com</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

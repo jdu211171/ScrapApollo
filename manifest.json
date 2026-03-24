@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Flight Scraper & Apollo Filler",
+  "version": "4.0",
+  "description": "Scrapes Google Flights or eGlobalfares for pricing, generates Apollo/Sabre format codes, and auto-fills the Voyagu Radar booking form.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage",
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "host_permissions": [
+    "https://www.google.com/travel/flights/*",
+    "https://secure.eglobalfares.com/*",
+    "https://radar.voyagu.com/*",
+    "https://*/*",
+    "http://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://*/*", "http://*/*"],
+      "js": ["content_fill.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

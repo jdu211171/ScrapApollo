@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Flight JSON Scraper",
+  "version": "1.0",
+  "description": "Scrapes flight details, taxes, and flexibility options, then downloads as JSON.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
